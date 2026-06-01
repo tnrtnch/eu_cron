@@ -1,0 +1,26 @@
+name: Trigger EU FSF Worker
+
+on:
+  schedule:
+    - cron: "0 2 * * *"   # Daily at 02:00 UTC
+  workflow_dispatch:
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+
+    permissions:
+      actions: write
+      contents: read
+
+    steps:
+      - name: Trigger worker repo
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+
+        run: |
+          curl -f -s -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            https://api.github.com/repos/tnrtnch/eu_fsf_sanc/actions/workflows/scraper.yml/dispatches \
+            -d '{"ref":"main"}'
